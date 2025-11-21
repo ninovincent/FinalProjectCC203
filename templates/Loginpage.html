@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Hotel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Loginpage.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>Hotel Management</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('rooms') }}">Rooms</a>
+            {% if 'username' in session %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('loginpage') }}">Login</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="login-container">
+        <h2>Login to Hotel Management</h2>
+        <form action="{{ url_for('login') }}" method="POST">
+            <input type="text" placeholder="Username" name="username" required>
+            <input type="password" placeholder="Password" name="password" required>
+            <button type="submit">Login</button>
+        </form>
+        <a href="{{ url_for('registerpage') }}">Don't have an account? Register on homepage</a>
+    </div>
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Hotel Management. All rights reserved.</p>
+            <div class="office">
+                <h3>Main Office</h3>
+                <p>123 Hotel Avenue, City Center, USA</p>
+                <p>Phone: +1 123-456-7890</p>
+                <p>Email: hello@unistay.com</p>
+            </div>
+            <div class="office">
+                <h3>Branch Office</h3>
+                <p>456 Seaside Lane, Metro District, USA</p>
+                <p>Phone: +1 987-654-3210</p>
+                <p>Email: branch@unistay.com</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<script src="{{ url_for('static', filename='script.js')}}"></script>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Hotel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Dashboard.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>Hotel Management</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('rooms') }}">Rooms</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="welcome">
+            <h2>Welcome, {{ username }}!</h2>
+        </div>
+
+        <div class="post-form">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="margin: 0;">Account Settings</h3>
+                <button type="button" id="togglePasswordForm" class="toggle-btn" onclick="togglePasswordForm()">
+                    Change Password
+                </button>
+            </div>
+            <form id="passwordForm" action="{{ url_for('change_password') }}" method="POST" style="display: none;">
+                <input type="password" name="current_password" placeholder="Current Password" required>
+                <input type="password" name="new_password" placeholder="New Password" required>
+                <button type="submit">Update Password</button>
+                <button type="button" onclick="togglePasswordForm()" style="background: #666; margin-left: 10px;">Cancel</button>
+            </form>
+        </div>
+
+        <div class="post-form">
+            <h3>Your Room Bookings</h3>
+            <div class="posts">
+                {% for b in bookings %}
+                <div class="post">
+                    <div class="meta">
+                        <span>{{ b.created_at.strftime('%Y-%m-%d %H:%M') }}</span>
+                        <span>Total: ${{ '%.2f' % b.total_price }}</span>
+                    </div>
+                    {% set hours = (b.duration_minutes // 60)|int %}
+                    {% set minutes = (b.duration_minutes % 60)|int %}
+                    <div>
+                        {{ hours }} hour(s)
+                        {% if minutes %}
+                            {{ minutes }} minute(s)
+                        {% endif %}
+                        in {{ b.room.name }} @ ${{ '%.2f' % b.room.hourly_rate }} per hour
+                    </div>
+                    <div class="actions">
+                        <a href="{{ url_for('receipt', booking_id=b.id) }}">View receipt</a>
+                    </div>
+                </div>
+                {% else %}
+                <p>You have no bookings yet.</p>
+                {% endfor %}
+            </div>
+        </div>
+
+        {% if is_admin or is_staff %}
+        <div class="post-form admin-panel">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                <h3 style="margin: 0; color: #d32f2f;">🔧 Admin Panel</h3>
+                <button type="button" id="toggleAdminPanel" class="toggle-btn" onclick="toggleAdminPanel()">
+                    Open Admin Panel
+                </button>
+            </div>
+            <div id="adminPanel" style="display: none;">
+                <!-- Manage Users Section -->
+                <div style="margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid #eee;">
+                    <h4 style="margin-top: 0; margin-bottom: 15px; color: #333;">Manage Users</h4>
+                    <div class="posts">
+                        {% for u in all_users %}
+                        <div class="post">
+                            <div class="meta">
+                                <span><strong>{{ u.username }}</strong></span>
+                                <span>Current Role: 
+                                    {% if u.is_admin %}
+                                        <span style="color: #d32f2f; font-weight: bold;">Admin</span>
+                                    {% elif u.role == 'staff' %}
+                                        <span style="color: #1976d2; font-weight: bold;">Staff</span>
+                                    {% else %}
+                                        <span style="color: #666;">User</span>
+                                    {% endif %}
+                                </span>
+                            </div>
+                            <form action="{{ url_for('admin_update_user_role', user_id=u.id) }}" method="POST" style="margin-top: 10px;">
+                                <select name="role" style="padding: 8px; border-radius: 6px; border: 1px solid #ccc; margin-right: 8px;">
+                                    <option value="user" {% if u.role == 'user' and not u.is_admin %}selected{% endif %}>User</option>
+                                    <option value="staff" {% if u.role == 'staff' %}selected{% endif %}>Staff</option>
+                                    <option value="admin" {% if u.is_admin %}selected{% endif %}>Admin</option>
+                                </select>
+                                <button type="submit" style="background: #4a90e2;">Update Role</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <p>No users to manage.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Add Room Section -->
+                <div style="margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid #eee;">
+                    <h4 style="margin-top: 0; margin-bottom: 15px; color: #333;">Add New Room</h4>
+                    <form action="{{ url_for('admin_add_room') }}" method="POST" enctype="multipart/form-data">
+                        <input type="text" name="name" placeholder="Room Name" required>
+                        <input type="text" name="room_number" placeholder="Room Number (e.g., 101)" required>
+                        <input type="text" name="room_type" placeholder="Room Type (e.g., Deluxe Suite)">
+                        <input type="number" min="1" name="capacity" placeholder="Capacity (guests)">
+                        <input type="number" step="0.01" name="hourly_rate" placeholder="Hourly Rate" required>
+                        <textarea name="description" placeholder="Short description" rows="3" style="resize: vertical;"></textarea>
+                        <input type="file" name="image_file" accept="image/*" style="margin-bottom: 10px; padding: 8px; width: 100%; box-sizing: border-box;">
+                        <p style="font-size: 12px; color: #666; margin: 5px 0;">Or provide an image URL:</p>
+                        <input type="url" name="image_url" placeholder="Image URL (optional)">
+                        <button type="submit">Add Room</button>
+                    </form>
+                </div>
+
+                <!-- Manage Rooms Section -->
+                <div>
+                    <h4 style="margin-top: 0; margin-bottom: 15px; color: #333;">Manage Existing Rooms</h4>
+                    <div class="posts">
+                        {% for room in rooms %}
+                        <div class="post">
+                            <div class="meta">
+                                <span>{{ room.name }} — Room #{{ room.room_number }}</span>
+                                <span>${{ '%.2f' % room.hourly_rate }}/hr</span>
+                            </div>
+                            <form action="{{ url_for('admin_edit_room', room_id=room.id) }}" method="POST" style="margin-bottom: 8px;">
+                                <input type="text" name="name" placeholder="Name" value="{{ room.name }}">
+                                <input type="text" name="room_number" placeholder="Room Number" value="{{ room.room_number }}">
+                                <input type="text" name="room_type" placeholder="Room Type" value="{{ room.room_type }}">
+                                <input type="number" min="1" name="capacity" placeholder="Capacity" value="{{ room.capacity }}">
+                                <input type="number" step="0.01" name="hourly_rate" placeholder="Hourly Rate" value="{{ '%.2f' % room.hourly_rate }}">
+                                <textarea name="description" placeholder="Description">{{ room.description }}</textarea>
+                                <input type="url" name="image_url" placeholder="Image URL" value="{{ room.image_url }}">
+                                <button type="submit">Save</button>
+                            </form>
+                            <form action="{{ url_for('admin_delete_room', room_id=room.id) }}" method="POST">
+                                <button type="submit" style="background: crimson;">Delete</button>
+                            </form>
+                        </div>
+                        {% else %}
+                        <p>No rooms to manage.</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Hotel Management. All rights reserved.</p>
+            <div class="office">
+                <h3>Main Office</h3>
+                <p>123 Hotel Avenue, City Center, USA</p>
+                <p>Phone: +1 123-456-7890</p>
+                <p>Email: hello@unistay.com</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function togglePasswordForm() {
+            const form = document.getElementById('passwordForm');
+            const btn = document.getElementById('togglePasswordForm');
+            if (form.style.display === 'none') {
+                form.style.display = 'block';
+                btn.textContent = 'Hide Password Form';
+            } else {
+                form.style.display = 'none';
+                btn.textContent = 'Change Password';
+                // Clear form fields when hiding
+                form.reset();
+            }
+        }
+        
+        function toggleAdminPanel() {
+            const panel = document.getElementById('adminPanel');
+            const btn = document.getElementById('toggleAdminPanel');
+            if (panel.style.display === 'none') {
+                panel.style.display = 'block';
+                btn.textContent = 'Close Admin Panel';
+            } else {
+                panel.style.display = 'none';
+                btn.textContent = 'Open Admin Panel';
+            }
+        }
+    </script>
+</body>
+</html>
+

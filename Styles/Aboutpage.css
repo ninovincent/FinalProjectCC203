@@ -1,0 +1,195 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body { 
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; 
+    margin: 0; 
+    padding: 0;
+    background: #f5f7fa;
+    color: #1a1a1a;
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.header { 
+    background: #ffffff;
+    padding: 20px 40px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+    border-bottom: 2px solid #e8e8e8;
+}
+
+.header div { 
+    font-size: 32px; 
+    font-weight: 700; 
+    color: #2563eb;
+    letter-spacing: -0.5px;
+}
+
+.header a { 
+    color: #1f2937 !important; 
+    text-decoration: none; 
+    margin: 0 8px; 
+    font-size: 15px;
+    font-weight: 500;
+    transition: color 0.2s ease;
+    padding: 8px 16px;
+    border-radius: 6px;
+}
+
+.header a:hover { 
+    color: #2563eb !important;
+    background: #eff6ff;
+}
+
+.banner { 
+    text-align: center; 
+    padding: 100px 20px; 
+    background: linear-gradient(135deg, #2563eb 0%, #1e40af 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+}
+
+.banner h1 { 
+    font-size: clamp(36px, 5vw, 52px);
+    margin-bottom: 16px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.banner p { 
+    font-size: clamp(16px, 2vw, 20px);
+    color: rgba(255, 255, 255, 0.95);
+}
+
+.about-section {
+    padding: 60px 40px;
+    text-align: center;
+    background: #ffffff;
+    margin: 40px auto;
+    max-width: 1000px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.about-section h2 {
+    font-size: clamp(28px, 4vw, 36px);
+    margin-bottom: 30px;
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+.about-section p {
+    font-size: 17px;
+    margin-bottom: 20px;
+    color: #374151;
+    line-height: 1.8;
+    max-width: 800px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+.contact-section {
+    padding: 60px 40px;
+    background: #ffffff;
+    text-align: center;
+    margin: 40px auto;
+    max-width: 1000px;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    border: 1px solid #e5e7eb;
+}
+
+.contact-section h2 {
+    font-size: clamp(28px, 4vw, 36px);
+    margin-bottom: 30px;
+    font-weight: 700;
+    color: #1a1a1a;
+}
+
+.contact-section p {
+    font-size: 17px;
+    color: #374151;
+    margin: 15px 0;
+    line-height: 1.8;
+}
+
+.contact-section p b {
+    color: #2563eb;
+    font-weight: 600;
+}
+
+.footer {
+    background: #1f2937;
+    color: white;
+    text-align: center;
+    padding: 50px 0 30px;
+    margin-top: 60px;
+}
+
+.footer-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 20px;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 40px;
+    text-align: left;
+}
+
+.footer p {
+    margin: 10px 0;
+    font-size: 14px;
+    color: #d1d5db;
+}
+
+.office {
+    margin-top: 0;
+}
+
+.office h3 {
+    font-size: 18px;
+    margin-bottom: 15px;
+    color: #fff;
+    font-weight: 600;
+}
+
+.office p {
+    font-size: 14px;
+    margin: 8px 0;
+    color: #9ca3af;
+    line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+    .header {
+        padding: 16px 20px;
+        flex-direction: column;
+        gap: 16px;
+    }
+    
+    .header div {
+        font-size: 28px;
+    }
+    
+    .banner {
+        padding: 60px 20px;
+    }
+    
+    .about-section,
+    .contact-section {
+        padding: 40px 20px;
+        margin: 20px;
+    }
+}

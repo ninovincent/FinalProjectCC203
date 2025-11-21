@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Receipt - Hotel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Dashboard.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>Hotel Management</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('rooms') }}">Rooms</a>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('logout') }}">Logout</a>
+        </div>
+    </div>
+
+    <div class="dashboard">
+        <div class="welcome">
+            <h2>Payment Receipt</h2>
+            <p>Thank you for your booking! Your payment has been confirmed.</p>
+        </div>
+
+        <div class="post-form">
+            <h3>Customer Information</h3>
+            <div style="padding: 15px;">
+                <p><strong>Username:</strong> {{ user.username }}</p>
+                <p><strong>Booking ID:</strong> #{{ booking.id }}</p>
+                <p><strong>Booking Date:</strong> {{ booking.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</p>
+                <p><strong>Payment Status:</strong> 
+                    <span style="color: #4CAF50; font-weight: bold;">
+                        {% if booking.payment_status == 'paid' %}
+                            ✓ Paid
+                        {% else %}
+                            {{ booking.payment_status|title }}
+                        {% endif %}
+                    </span>
+                </p>
+            </div>
+        </div>
+
+        <div class="post-form">
+            <h3>Booking Details</h3>
+            <div class="post">
+                <div class="meta">
+                    <span><strong>Room:</strong> {{ booking.room.name }} (Room #{{ booking.room.room_number }})</span>
+                    <span><strong>Hourly Rate:</strong> ${{ '%.2f' % booking.room.hourly_rate }}</span>
+                </div>
+                {% set hours = (booking.duration_minutes // 60)|int %}
+                {% set minutes = (booking.duration_minutes % 60)|int %}
+                <div style="margin: 10px 0;">
+                    <p><strong>Duration:</strong> {{ hours }} hour(s){% if minutes %} {{ minutes }} minute(s){% endif %}</p>
+                    <p><strong>Subtotal:</strong> ${{ '%.2f' % (booking.room.hourly_rate * (booking.duration_minutes / 60)) }}</p>
+                </div>
+                <div style="border-top: 2px solid #333; padding-top: 10px; margin-top: 10px;">
+                    <p style="font-size: 20px; font-weight: bold; color: #4CAF50;">
+                        <strong>Total Paid:</strong> ${{ '%.2f' % booking.total_price }}
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <div style="margin-top: 20px; text-align: center;">
+            <a class="btn" href="{{ url_for('dashboard') }}" style="background: #4CAF50; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">Back to Dashboard</a>
+            <a href="{{ url_for('rooms') }}" style="display: inline-block; margin-left: 10px; padding: 12px 24px; color: #666; text-decoration: none;">Book Another</a>
+        </div>
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Hotel Management. All rights reserved.</p>
+            <div class="office">
+                <h3>Main Office</h3>
+                <p>123 Hotel Avenue, City Center, USA</p>
+                <p>Phone: +1 123-456-7890</p>
+                <p>Email: hello@unistay.com</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+

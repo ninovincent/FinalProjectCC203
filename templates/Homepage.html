@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hotel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Homepage.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>Hotel Management</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('rooms') }}">Rooms</a>
+            {% if 'username' in session %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('loginpage') }}">Login</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="banner">
+        <h1>Experience Luxury Stays Anytime</h1>
+        <a href="{{ url_for('rooms') }}" class="btn">Book a Room</a>
+    </div>
+
+    {% if error %}
+    <div class="error-message">
+        {{ error }}
+    </div>
+    {% endif %}
+
+    <!-- Featured Rooms Section -->
+    <h2>Featured Rooms</h2>
+    <div class="deals">
+        {% for room in featured_rooms %}
+        <div class="deal-item">
+            {% if room.image_url %}
+                <img src="{{ room.image_url }}" alt="{{ room.name }}">
+            {% else %}
+                <div class="placeholder-image">🛏️</div>
+            {% endif %}
+            <p><b>{{ room.name }}</b></p>
+            <p class="room-number">Room #{{ room.room_number }}</p>
+            <p><b>${{ '%.2f' % room.hourly_rate }} / hour</b></p>
+            <a href="{{ url_for('rooms') }}#room-{{ room.id }}" class="btn-small">Book Room</a>
+        </div>
+        {% else %}
+        <div class="deal-item">
+            <div class="placeholder-image">🛋️</div>
+            <p><b>Executive Suite</b></p>
+            <p class="room-number">Room #101</p>
+            <p><b>$65.00 / hour</b></p>
+            <a href="{{ url_for('rooms') }}" class="btn-small">View Details</a>
+        </div>
+        <div class="deal-item">
+            <div class="placeholder-image">🛏️</div>
+            <p><b>Deluxe King Room</b></p>
+            <p class="room-number">Room #202</p>
+            <p><b>$45.00 / hour</b></p>
+            <a href="{{ url_for('rooms') }}" class="btn-small">View Details</a>
+        </div>
+        <div class="deal-item">
+            <div class="placeholder-image">🌆</div>
+            <p><b>City View Loft</b></p>
+            <p class="room-number">Room #305</p>
+            <p><b>$55.00 / hour</b></p>
+            <a href="{{ url_for('rooms') }}" class="btn-small">View Details</a>
+        </div>
+        <div class="deal-item">
+            <div class="placeholder-image">🌴</div>
+            <p><b>Pool Villa</b></p>
+            <p class="room-number">Room #B12</p>
+            <p><b>$80.00 / hour</b></p>
+            <a href="{{ url_for('rooms') }}" class="btn-small">View Details</a>
+        </div>
+        <div class="deal-item">
+            <div class="placeholder-image">🌙</div>
+            <p><b>Night Spa Retreat</b></p>
+            <p class="room-number">Room #S07</p>
+            <p><b>$70.00 / hour</b></p>
+            <a href="{{ url_for('rooms') }}" class="btn-small">View Details</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Hotel Management. All rights reserved.</p>
+            <div class="office">
+                <h3>Main Office</h3>
+                <p>123 Hotel Avenue, City Center, USA</p>
+                <p>Phone: +1 123-456-7890</p>
+                <p>Email: hello@unistay.com</p>
+            </div>
+            <div class="office">
+                <h3>Branch Office</h3>
+                <p>456 Seaside Lane, Metro District, USA</p>
+                <p>Phone: +1 987-654-3210</p>
+                <p>Email: branch@unistay.com</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<script src="{{ url_for('static', filename='script.js')}}"></script>    

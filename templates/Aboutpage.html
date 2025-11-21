@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us - Hotel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Aboutpage.css')}}">
+</head>
+    <body>
+    <div class="header">
+        <div>Hotel Management</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('rooms') }}">Rooms</a>
+            {% if 'username' in session %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('loginpage') }}">Login</a>
+            {% endif %}
+        </div>
+    </div>
+    
+    <div class="banner">
+        <h1>About Hotel Management</h1>
+        <p>Your trusted partner for seamless hotel bookings and stays.</p>
+    </div>
+    
+    <div class="about-section">
+        <h2>Who We Are</h2>
+        <p>Hotel Management brings modern hotel management together with effortless booking. We focus on curated rooms, welcoming service, and flexible hourly reservations so guests can stay on their schedule.</p>
+        <p>Our mission is to make every stay feel intentional, whether you need a quiet workspace, an overnight escape, or a luxurious weekend retreat. With detailed room management tools and staff controls, Hotel Management empowers teams to deliver premium hospitality.</p>
+    </div>
+    
+    <div class="contact-section">
+        <h2>Contact Us</h2>
+        <p>Have questions or need assistance? Reach out to us!</p>
+        <p><b>Email:</b> hello@unistay.com</p>
+        <p><b>Phone:</b> +1 123-456-7890</p>
+        <p><b>Address:</b> 123 Hotel Avenue, City Center, USA</p>
+    </div>
+    
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Hotel Management. All rights reserved.</p>
+            <div class="office">
+                <h3>Main Office</h3>
+                <p>123 Hotel Avenue, City Center, USA</p>
+                <p>Phone: +1 123-456-7890</p>
+                <p>Email: hello@unistay.com</p>
+            </div>
+            <div class="office">
+                <h3>Branch Office</h3>
+                <p>456 Seaside Lane, Metro District, USA</p>
+                <p>Phone: +1 987-654-3210</p>
+                <p>Email: branch@unistay.com</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+<script src="{{ url_for('static', filename='script.js')}}"></script>
+</html>

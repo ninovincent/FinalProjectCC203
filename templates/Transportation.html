@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rooms - Hotel Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='Styles/Transportation.css')}}">
+</head>
+<body>
+    <div class="header">
+        <div>Hotel Management</div>
+        <div>
+            <a href="{{ url_for('index') }}">Home</a>
+            <a href="{{ url_for('aboutpage') }}">About</a>
+            <a href="{{ url_for('rooms') }}">Rooms</a>
+            {% if 'username' in session %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('logout') }}">Logout</a>
+            {% else %}
+                <a href="{{ url_for('dashboard') }}">Dashboard</a>
+                <a href="{{ url_for('loginpage') }}">Login</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="banner">
+        <h1>Available Rooms</h1>
+        <p>Choose the perfect space and relax in comfort.</p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+            <div class="flash-message flash-{{ category }}" style="max-width: 800px; margin: 20px auto; padding: 12px 16px; border-radius: 8px;">
+                {{ message }}
+            </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <h2 class="section-title">Pick your stay</h2>
+
+    <div class="room-filter">
+        <form action="{{ url_for('rooms') }}" method="GET">
+            <label for="room-type">Filter by room type</label>
+            <select id="room-type" name="type">
+                <option value="all" {% if selected_type == 'all' or not selected_type %}selected{% endif %}>All room types</option>
+                {% for type in room_types %}
+                <option value="{{ type }}" {% if selected_type == type %}selected{% endif %}>{{ type }}</option>
+                {% endfor %}
+            </select>
+            <button type="submit">Apply</button>
+            <a href="{{ url_for('rooms') }}" class="clear-filter">Clear</a>
+        </form>
+    </div>
+
+    {% if suggested_room %}
+    <div class="suggestion-card">
+        <div>
+            <p class="suggestion-label">Recommended room</p>
+            <h3>{{ suggested_room.name }}</h3>
+            <p class="room-number">Room #{{ suggested_room.room_number }}</p>
+            <p>{{ suggested_room.room_type or 'Standard' }} • ${{ '%.2f' % suggested_room.hourly_rate }}/hr • Sleeps {{ suggested_room.capacity or 1 }}</p>
+            {% if suggested_room.description %}
+            <p class="suggestion-description">{{ suggested_room.description }}</p>
+            {% endif %}
+        </div>
+        <a href="#room-{{ suggested_room.id }}" class="btn-small">View room</a>
+    </div>
+    {% endif %}
+
+    {% if room_type_cards %}
+    <h3 class="section-subtitle">Browse by room type</h3>
+    <div class="type-grid">
+        {% for type in room_type_cards %}
+        <div class="type-card">
+            <div class="type-card-body">
+                <p class="type-label">{{ type.label }}</p>
+                <p class="type-room-number">Room #{{ type.room_number }}</p>
+                <p class="type-rate">${{ '%.2f' % type.min_rate }} / hour</p>
+                <p class="type-capacity">Sleeps {{ type.capacity }}</p>
+                {% if type.description %}
+                <p class="type-description">{{ type.description }}</p>
+                {% endif %}
+            </div>
+            {% if type.image_url %}
+            <img src="{{ type.image_url }}" alt="{{ type.label }} preview">
+            {% endif %}
+            {% if 'username' in session %}
+            <form action="{{ url_for('book_room', room_id=type.room_id) }}" method="POST" class="duration-form">
+                <div class="duration-inputs">
+                    <div>
+                        <input type="number" name="hours" value="1" min="0">
+                        <span>hours</span>
+                    </div>
+                    <div>
+                        <input type="number" name="minutes" value="0" min="0" max="59">
+                        <span>minutes</span>
+                    </div>
+                </div>
+                <button class="btn" type="submit">Book Room #{{ type.room_number }}</button>
+            </form>
+            {% else %}
+            <p class="login-note">Log in to book this room type.</p>
+            {% endif %}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+    <div class="cards">
+        {% for room in rooms %}
+        <div class="card" id="room-{{ room.id }}">
+            {% if room.image_url %}
+                <img src="{{ room.image_url }}" alt="{{ room.name }}">
+            {% endif %}
+            <h3>{{ room.name }}</h3>
+            <p class="room-number">Room #{{ room.room_number }}</p>
+            <p><b>Type:</b> {{ room.room_type or 'Standard' }}</p>
+            <p><b>Capacity:</b> {{ room.capacity or 1 }} guest(s)</p>
+            <p><b>Rate:</b> ${{ '%.2f' % room.hourly_rate }} / hour</p>
+            {% if room.description %}
+            <p class="description">{{ room.description }}</p>
+            {% endif %}
+            {% if 'username' in session %}
+            <form action="{{ url_for('book_room', room_id=room.id) }}" method="POST" class="duration-form">
+                <label style="display:block; margin-bottom:6px; font-weight:bold;">Stay duration</label>
+                <div class="duration-inputs">
+                    <div>
+                        <input type="number" name="hours" value="1" min="0">
+                        <span>hours</span>
+                    </div>
+                    <div>
+                        <input type="number" name="minutes" value="0" min="0" max="59">
+                        <span>minutes</span>
+                    </div>
+                </div>
+                <button class="btn" type="submit">Calculate &amp; Book</button>
+            </form>
+            {% else %}
+            <p>Please log in to book.</p>
+            {% endif %}
+        </div>
+        {% else %}
+        <p>No rooms available yet.</p>
+        {% endfor %}
+    </div>
+
+    <div class="footer">
+        <div class="footer-content">
+            <p>&copy; 2025 Hotel Management. All rights reserved.</p>
+            <div class="office">
+                <h3>Main Office</h3>
+                <p>123 Hotel Avenue, City Center, USA</p>
+                <p>Phone: +1 123-456-7890</p>
+                <p>Email: hello@unistay.com</p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
+
